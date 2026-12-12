@@ -1,9 +1,7 @@
 from flask import Flask
 from config import Config
 from models import db
-from routes.usuario_routes import usuario_bp
-from routes.proyecto_routes import proyecto_bp
-from routes.tarea_routes import tarea_bp
+from routes import usuario_bp, proyecto_bp, tarea_bp
 
 app = Flask(__name__)
 app.config.from_object(Config)

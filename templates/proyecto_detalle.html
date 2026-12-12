@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{{ proyecto.nombre }}</h2>
+    <a href="{{ url_for('proyecto.index') }}" class="btn btn-secondary">Volver</a>
+</div>
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <p class="mb-0 text-muted">{{ proyecto.descripcion or 'Sin descripción' }}</p>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Tareas del Proyecto</h5>
+    </div>
+    <div class="card-body">
+        <!-- Formulario para agregar nueva tarea -->
+        <form action="{{ url_for('tarea.nueva', proyecto_id=proyecto.id) }}" method="POST" class="mb-4">
+            <div class="input-group">
+                <input type="text" name="titulo" class="form-control" placeholder="Nueva tarea..." required>
+                <button type="submit" class="btn btn-success">Agregar</button>
+            </div>
+        </form>
+
+        <!-- Lista de tareas -->
+        <ul class="list-group">
+            {% for tarea in proyecto.tareas %}
+            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                <span {% if tarea.completada %}class="text-decoration-line-through text-muted"{% endif %}>
+                    {{ tarea.titulo }}
+                </span>
+                <div class="d-flex gap-2">
+                    <!-- Botón Completar/Desmarcar -->
+                    <form action="{{ url_for('tarea.completar', tarea_id=tarea.id) }}" method="POST">
+                        <button type="submit" class="btn btn-sm {% if tarea.completada %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                            {% if tarea.completada %}Desmarcar{% else %}Completar{% endif %}
+                        </button>
+                    </form>
+
+                    <!-- NUEVO: Botón Editar (abre el modal) -->
+                    <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editTaskModal{{ tarea.id }}">
+                        Editar
+                    </button>
+
+                    <!-- Botón Eliminar -->
+                    <form action="{{ url_for('tarea.eliminar', tarea_id=tarea.id) }}" method="POST">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar tarea?')">Eliminar</button>
+                    </form>
+                </div>
+            </li>
+
+            <!-- MODAL (Ventana emergente) para editar esta tarea específica -->
+            <div class="modal fade" id="editTaskModal{{ tarea.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form action="{{ url_for('tarea.editar', tarea_id=tarea.id) }}" method="POST">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Editar Tarea</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <label class="form-label">Título de la tarea</label>
+                                <input type="text" name="titulo" class="form-control" value="{{ tarea.titulo }}" required>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            {% else %}
+            <li class="list-group-item bg-transparent text-center text-muted">No hay tareas registradas.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

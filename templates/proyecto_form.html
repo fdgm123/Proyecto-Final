@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body">
+                <h3 class="card-title mb-4">
+                    {% if proyecto %}Editar Proyecto{% else %}Nuevo Proyecto{% endif %}
+                </h3>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre del Proyecto</label>
+                        <input type="text" name="nombre" class="form-control" required value="{{ proyecto.nombre if proyecto else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <textarea name="descripcion" class="form-control" rows="3">{{ proyecto.descripcion if proyecto else '' }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <a href="{{ url_for('proyecto.index') }}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
