@@ -100,8 +100,8 @@ def editar(id):
         return redirect(url_for("usuario.login"))
 
     proyecto = db.session.get(Proyecto, id)
-    if not proyecto:
-        flash("Proyecto no encontrado.", "danger")
+    if not proyecto or proyecto.usuario_id != session["usuario_id"]:
+        flash("Acceso denegado.", "danger")
         return redirect(url_for("proyecto.index"))
 
     if request.method == "POST":
@@ -127,10 +127,12 @@ def eliminar(id):
         return redirect(url_for("usuario.login"))
 
     proyecto = db.session.get(Proyecto, id)
-    if proyecto:
+    if proyecto and proyecto.usuario_id == session["usuario_id"]:
         db.session.delete(proyecto)
         db.session.commit()
         flash("Proyecto eliminado.", "info")
+    else:
+        flash("Acceso denegado.", "danger")
     return redirect(url_for("proyecto.index"))
 
 
@@ -140,8 +142,8 @@ def detalle(id):
         return redirect(url_for("usuario.login"))
 
     proyecto = db.session.get(Proyecto, id)
-    if not proyecto:
-        flash("Proyecto no encontrado.", "danger")
+    if not proyecto or proyecto.usuario_id != session["usuario_id"]:
+        flash("Acceso denegado.", "danger")
         return redirect(url_for("proyecto.index"))
     return render_template("proyecto_detalle.html", proyecto=proyecto)
 
@@ -152,8 +154,8 @@ def nueva(proyecto_id):
         return redirect(url_for("usuario.login"))
 
     proyecto = db.session.get(Proyecto, proyecto_id)
-    if not proyecto:
-        flash("Proyecto no encontrado.", "danger")
+    if not proyecto or proyecto.usuario_id != session["usuario_id"]:
+        flash("Acceso denegado.", "danger")
         return redirect(url_for("proyecto.index"))
 
     titulo = request.form.get("titulo")
@@ -174,8 +176,8 @@ def completar(tarea_id):
         return redirect(url_for("usuario.login"))
 
     tarea = db.session.get(Tarea, tarea_id)
-    if not tarea:
-        flash("Tarea no encontrada.", "danger")
+    if not tarea or tarea.proyecto.usuario_id != session["usuario_id"]:
+        flash("Acceso denegado.", "danger")
         return redirect(url_for("proyecto.index"))
 
     tarea.completada = not tarea.completada
@@ -189,8 +191,8 @@ def eliminar(tarea_id):
         return redirect(url_for("usuario.login"))
 
     tarea = db.session.get(Tarea, tarea_id)
-    if not tarea:
-        flash("Tarea no encontrada.", "danger")
+    if not tarea or tarea.proyecto.usuario_id != session["usuario_id"]:
+        flash("Acceso denegado.", "danger")
         return redirect(url_for("proyecto.index"))
 
     proyecto_id = tarea.proyecto_id
@@ -206,8 +208,8 @@ def editar(tarea_id):
         return redirect(url_for("usuario.login"))
 
     tarea = db.session.get(Tarea, tarea_id)
-    if not tarea:
-        flash("Tarea no encontrada.", "danger")
+    if not tarea or tarea.proyecto.usuario_id != session["usuario_id"]:
+        flash("Acceso denegado.", "danger")
         return redirect(url_for("proyecto.index"))
 
     nuevo_titulo = request.form.get("titulo")
